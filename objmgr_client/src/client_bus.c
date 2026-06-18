@@ -1,11 +1,7 @@
 #include "client_bus.h"
+#include "client-generated.h"
 #include <stdio.h>
 #include <string.h>
-
-static GDBusInterfaceInfo *create_iface_info(const gchar *iface_name);
-static GDBusInterfaceInfo *create_iface_info_with_property(const gchar *iface_name,
-                                                           const gchar *prop_name,
-                                                           const gchar *prop_type_sig);
 
 typedef struct {
     GDBusInterfaceSkeleton parent;
@@ -78,190 +74,10 @@ simple_iface_skeleton_new_internal(GDBusInterfaceInfo *info)
 GDBusInterfaceSkeleton *
 simple_iface_skeleton_new(const gchar *iface_name)
 {
-    GDBusInterfaceInfo *info = create_iface_info(iface_name);
+    GDBusInterfaceInfo *info = g_new0(GDBusInterfaceInfo, 1);
+    info->ref_count = 1;
+    info->name = g_strdup(iface_name);
     return simple_iface_skeleton_new_internal(info);
-}
-
-static GDBusInterfaceInfo *
-create_iface_info(const gchar *iface_name)
-{
-    GDBusInterfaceInfo *info = g_new0(GDBusInterfaceInfo, 1);
-    info->ref_count = 1;
-    info->name = g_strdup(iface_name);
-    return info;
-}
-
-typedef struct {
-    GDBusInterfaceSkeleton parent;
-    GDBusInterfaceInfo *info;
-    GHashTable *properties;
-} PropIfaceSkeleton;
-
-typedef struct {
-    GDBusInterfaceSkeletonClass parent_class;
-} PropIfaceSkeletonClass;
-
-static GType prop_iface_skeleton_get_type(void);
-
-G_DEFINE_TYPE(PropIfaceSkeleton, prop_iface_skeleton,
-              G_TYPE_DBUS_INTERFACE_SKELETON)
-
-static GDBusInterfaceInfo *
-prop_iface_skeleton_get_info(GDBusInterfaceSkeleton *skel)
-{
-    PropIfaceSkeleton *self = (PropIfaceSkeleton *)skel;
-    return self->info;
-}
-
-static GVariant *
-prop_get_property(G_GNUC_UNUSED GDBusConnection *connection,
-                  G_GNUC_UNUSED const gchar *sender,
-                  G_GNUC_UNUSED const gchar *object_path,
-                  G_GNUC_UNUSED const gchar *iface_name,
-                  const gchar *property_name,
-                  G_GNUC_UNUSED GError **error,
-                  gpointer user_data)
-{
-    PropIfaceSkeleton *self = (PropIfaceSkeleton *)user_data;
-    if (!self || !self->properties)
-        return NULL;
-    GVariant *val = g_hash_table_lookup(self->properties, property_name);
-    return val ? g_variant_ref(val) : NULL;
-}
-
-static GDBusInterfaceVTable *
-prop_iface_skeleton_get_vtable(G_GNUC_UNUSED GDBusInterfaceSkeleton *skel)
-{
-    static GDBusInterfaceVTable vtable = { NULL, NULL, NULL, { 0 } };
-    vtable.method_call = NULL;
-    vtable.get_property = prop_get_property;
-    vtable.set_property = NULL;
-    return &vtable;
-}
-
-static GVariant *
-prop_iface_skeleton_get_properties(GDBusInterfaceSkeleton *skel)
-{
-    PropIfaceSkeleton *self = (PropIfaceSkeleton *)skel;
-    GVariantBuilder builder;
-    g_variant_builder_init(&builder, G_VARIANT_TYPE("a{sv}"));
-
-    if (self->properties)
-    {
-        GHashTableIter iter;
-        gpointer key, value;
-        g_hash_table_iter_init(&iter, self->properties);
-        while (g_hash_table_iter_next(&iter, &key, &value))
-        {
-            g_variant_builder_add(&builder, "{sv}", (const gchar *)key,
-                                  (GVariant *)value);
-        }
-    }
-    GVariant *result = g_variant_builder_end(&builder);
-    g_variant_ref_sink(result);
-    return result;
-}
-
-static void
-prop_iface_skeleton_finalize(GObject *object)
-{
-    PropIfaceSkeleton *self = (PropIfaceSkeleton *)object;
-    if (self->info)
-        g_dbus_interface_info_unref(self->info);
-    if (self->properties)
-        g_hash_table_unref(self->properties);
-    G_OBJECT_CLASS(prop_iface_skeleton_parent_class)->finalize(object);
-}
-
-static void
-prop_iface_skeleton_class_init(PropIfaceSkeletonClass *klass)
-{
-    GDBusInterfaceSkeletonClass *iface_class =
-        G_DBUS_INTERFACE_SKELETON_CLASS(klass);
-    iface_class->get_info = prop_iface_skeleton_get_info;
-    iface_class->get_vtable = prop_iface_skeleton_get_vtable;
-    iface_class->get_properties = prop_iface_skeleton_get_properties;
-    G_OBJECT_CLASS(klass)->finalize = prop_iface_skeleton_finalize;
-}
-
-static void
-prop_iface_skeleton_init(G_GNUC_UNUSED PropIfaceSkeleton *self)
-{
-}
-
-static GDBusInterfaceSkeleton *
-prop_iface_skeleton_new(GDBusInterfaceInfo *info, GHashTable *properties)
-{
-    PropIfaceSkeleton *skel =
-        g_object_new(prop_iface_skeleton_get_type(), NULL);
-    skel->info = info;
-    skel->properties = properties;
-    return G_DBUS_INTERFACE_SKELETON(skel);
-}
-
-static void
-prop_iface_skeleton_update_property(PropIfaceSkeleton *skel,
-                                    const gchar *prop_name,
-                                    GVariant *value)
-{
-    if (!skel->properties)
-    {
-        skel->properties = g_hash_table_new_full(g_str_hash, g_str_equal,
-                                                 g_free,
-                                                 (GDestroyNotify)g_variant_unref);
-    }
-    g_hash_table_insert(skel->properties, g_strdup(prop_name),
-                        g_variant_ref_sink(value));
-
-    GVariantBuilder builder;
-    g_variant_builder_init(&builder, G_VARIANT_TYPE("a{sv}"));
-    g_variant_builder_add(&builder, "{sv}", prop_name, value);
-
-    GError *error = NULL;
-    GDBusConnection *conn =
-        g_dbus_interface_skeleton_get_connection(
-            G_DBUS_INTERFACE_SKELETON(skel));
-    const gchar *obj_path =
-        g_dbus_interface_skeleton_get_object_path(
-            G_DBUS_INTERFACE_SKELETON(skel));
-
-    if (conn && obj_path)
-    {
-        g_dbus_connection_emit_signal(
-            conn, NULL, obj_path,
-            "org.freedesktop.DBus.Properties", "PropertiesChanged",
-            g_variant_new("(sa{sv}as)", skel->info->name, &builder, NULL),
-            &error);
-        if (error)
-        {
-            g_printerr("Failed to emit PropertiesChanged: %s\n", error->message);
-            g_clear_error(&error);
-        }
-    }
-}
-
-static GDBusInterfaceInfo *
-create_iface_info_with_property(const gchar *iface_name,
-                                const gchar *prop_name,
-                                const gchar *prop_type_sig)
-{
-    GDBusPropertyInfo *prop = g_new0(GDBusPropertyInfo, 1);
-    prop->ref_count = 1;
-    prop->name = g_strdup(prop_name);
-    prop->signature = g_strdup(prop_type_sig);
-    prop->flags = G_DBUS_PROPERTY_INFO_FLAGS_READABLE;
-    prop->annotations = NULL;
-
-    GDBusInterfaceInfo *info = g_new0(GDBusInterfaceInfo, 1);
-    info->ref_count = 1;
-    info->name = g_strdup(iface_name);
-    info->methods = NULL;
-    info->signals = NULL;
-    info->properties = g_new0(GDBusPropertyInfo *, 2);
-    info->properties[0] = prop;
-    info->properties[1] = NULL;
-    info->annotations = NULL;
-    return info;
 }
 
 static void on_bus_acquired(GDBusConnection *connection,
@@ -378,8 +194,7 @@ guint client_export_object(ClientContext *ctx, const gchar *object_path,
     GDBusObjectSkeleton *skeleton =
         g_dbus_object_skeleton_new(object_path);
 
-    GDBusInterfaceInfo *iface_info = create_iface_info(iface_name);
-    GDBusInterfaceSkeleton *iface_skel = simple_iface_skeleton_new_internal(iface_info);
+    GDBusInterfaceSkeleton *iface_skel = simple_iface_skeleton_new(iface_name);
 
     g_dbus_object_skeleton_add_interface(skeleton, iface_skel);
     g_object_unref(iface_skel);
@@ -399,18 +214,24 @@ guint client_export_object_with_props(ClientContext *ctx,
 {
     GDBusObjectSkeleton *obj_skel = g_dbus_object_skeleton_new(object_path);
 
-    GDBusInterfaceInfo *info = create_iface_info_with_property(
-        iface_name, prop_name, g_variant_get_type_string(prop_value));
+    if (strcmp(iface_name, ASSOC_DEFS_IFACE) == 0 &&
+        strcmp(prop_name, ASSOC_DEFS_PROP) == 0)
+    {
+        ClientAssociationDefinitions *assoc_skel =
+            client_association_definitions_skeleton_new();
+        client_association_definitions_set_associations(
+            CLIENT_ASSOCIATION_DEFINITIONS(assoc_skel), prop_value);
 
-    GHashTable *props = g_hash_table_new_full(g_str_hash, g_str_equal,
-                                              g_free,
-                                              (GDestroyNotify)g_variant_unref);
-    g_hash_table_insert(props, g_strdup(prop_name), g_variant_ref_sink(prop_value));
-
-    GDBusInterfaceSkeleton *iface_skel = prop_iface_skeleton_new(info, props);
-
-    g_dbus_object_skeleton_add_interface(obj_skel, iface_skel);
-    g_object_unref(iface_skel);
+        g_dbus_object_skeleton_add_interface(
+            obj_skel, G_DBUS_INTERFACE_SKELETON(assoc_skel));
+        g_object_unref(assoc_skel);
+    }
+    else
+    {
+        g_printerr("Unsupported interface+property: %s.%s\n", iface_name, prop_name);
+        g_object_unref(obj_skel);
+        return 0;
+    }
 
     g_dbus_object_manager_server_export(ctx->obj_manager, obj_skel);
     g_object_unref(obj_skel);
@@ -434,8 +255,7 @@ void client_add_interface(ClientContext *ctx, const gchar *object_path,
 
     if (obj)
     {
-        GDBusInterfaceInfo *iface_info = create_iface_info(iface_name);
-        GDBusInterfaceSkeleton *iface_skel = simple_iface_skeleton_new_internal(iface_info);
+        GDBusInterfaceSkeleton *iface_skel = simple_iface_skeleton_new(iface_name);
 
         g_dbus_object_skeleton_add_interface(
             G_DBUS_OBJECT_SKELETON(obj), iface_skel);
@@ -461,21 +281,28 @@ void client_add_interface_with_props(ClientContext *ctx,
 
     if (obj)
     {
-        GDBusInterfaceInfo *info = create_iface_info_with_property(
-            iface_name, prop_name, g_variant_get_type_string(prop_value));
+        if (strcmp(iface_name, ASSOC_DEFS_IFACE) == 0 &&
+            strcmp(prop_name, ASSOC_DEFS_PROP) == 0)
+        {
+            ClientAssociationDefinitions *assoc_skel =
+                client_association_definitions_skeleton_new();
+            client_association_definitions_set_associations(
+                CLIENT_ASSOCIATION_DEFINITIONS(assoc_skel), prop_value);
 
-        GHashTable *props = g_hash_table_new_full(g_str_hash, g_str_equal,
-                                                  g_free,
-                                                  (GDestroyNotify)g_variant_unref);
-        g_hash_table_insert(props, g_strdup(prop_name), g_variant_ref_sink(prop_value));
-
-        GDBusInterfaceSkeleton *iface_skel = prop_iface_skeleton_new(info, props);
-
-        g_dbus_object_skeleton_add_interface(G_DBUS_OBJECT_SKELETON(obj), iface_skel);
-        g_object_unref(iface_skel);
+            g_dbus_object_skeleton_add_interface(
+                G_DBUS_OBJECT_SKELETON(obj),
+                G_DBUS_INTERFACE_SKELETON(assoc_skel));
+            g_object_unref(assoc_skel);
+        }
+        else
+        {
+            g_printerr("Unsupported interface+property: %s.%s\n",
+                       iface_name, prop_name);
+        }
         g_object_unref(obj);
 
-        g_print("Added interface %s (with %s) to %s\n", iface_name, prop_name, object_path);
+        g_print("Added interface %s (with %s) to %s\n",
+                iface_name, prop_name, object_path);
     }
     else
     {
@@ -576,10 +403,10 @@ void client_update_property(ClientContext *ctx,
     GList *ifaces = g_dbus_object_get_interfaces(obj);
     for (GList *l = ifaces; l; l = l->next)
     {
-        PropIfaceSkeleton *skel = (PropIfaceSkeleton *)l->data;
-        if (skel && skel->info && skel->info->name)
+        if (CLIENT_IS_ASSOCIATION_DEFINITIONS_SKELETON(l->data))
         {
-            prop_iface_skeleton_update_property(skel, prop_name, prop_value);
+            client_association_definitions_set_associations(
+                CLIENT_ASSOCIATION_DEFINITIONS(l->data), prop_value);
             break;
         }
     }

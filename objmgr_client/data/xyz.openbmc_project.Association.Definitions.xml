@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<node name="/">
+  <interface name="xyz.openbmc_project.Association.Definitions">
+    <property name="Associations" type="a(sss)" access="read"/>
+  </interface>
+</node>

@@ -5,10 +5,13 @@ pkg_check_modules(GLIB REQUIRED glib-2.0)
 pkg_check_modules(GIO REQUIRED gio-2.0)
 pkg_check_modules(GIO_UNIX REQUIRED gio-unix-2.0)
 
+set(GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/../generated)
+
 set(COMMON_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/../src/client_bus.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../src/test_runner.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../src/assoc_test.c
+    ${GENERATED_DIR}/client-generated.c
 )
 
 function(add_test_executable name source)
@@ -18,6 +21,7 @@ function(add_test_executable name source)
     )
     target_include_directories(${name} PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/../include
+        ${GENERATED_DIR}
         ${GLIB_INCLUDE_DIRS}
         ${GIO_INCLUDE_DIRS}
         ${GIO_UNIX_INCLUDE_DIRS}

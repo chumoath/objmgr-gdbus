@@ -1,4 +1,5 @@
 #include "mapper_bus.h"
+#include "mapper-generated.h"
 #include "handler.h"
 #include "processing.h"
 #include "associations.h"
@@ -242,68 +243,7 @@ static GDBusInterfaceInfo *introspection_data = NULL;
 
 static void load_introspection_data(void)
 {
-    const gchar introspection_xml[] =
-        "<node>"
-        "  <interface name='xyz.openbmc_project.ObjectMapper'>"
-        "    <method name='GetObject'>"
-        "      <arg type='s' direction='in'/>"
-        "      <arg type='as' direction='in'/>"
-        "      <arg type='a{sas}' direction='out'/>"
-        "    </method>"
-        "    <method name='GetSubTree'>"
-        "      <arg type='s' direction='in'/>"
-        "      <arg type='i' direction='in'/>"
-        "      <arg type='as' direction='in'/>"
-        "      <arg type='a{sa{sas}}' direction='out'/>"
-        "    </method>"
-        "    <method name='GetSubTreePaths'>"
-        "      <arg type='s' direction='in'/>"
-        "      <arg type='i' direction='in'/>"
-        "      <arg type='as' direction='in'/>"
-        "      <arg type='as' direction='out'/>"
-        "    </method>"
-        "    <method name='GetAncestors'>"
-        "      <arg type='s' direction='in'/>"
-        "      <arg type='as' direction='in'/>"
-        "      <arg type='a{sa{sas}}' direction='out'/>"
-        "    </method>"
-        "    <method name='GetAssociatedSubTree'>"
-        "      <arg type='o' direction='in'/>"
-        "      <arg type='o' direction='in'/>"
-        "      <arg type='i' direction='in'/>"
-        "      <arg type='as' direction='in'/>"
-        "      <arg type='a{sa{sas}}' direction='out'/>"
-        "    </method>"
-        "    <method name='GetAssociatedSubTreePaths'>"
-        "      <arg type='o' direction='in'/>"
-        "      <arg type='o' direction='in'/>"
-        "      <arg type='i' direction='in'/>"
-        "      <arg type='as' direction='in'/>"
-        "      <arg type='as' direction='out'/>"
-        "    </method>"
-        "    <method name='GetAssociatedSubTreeById'>"
-        "      <arg type='s' direction='in'/>"
-        "      <arg type='s' direction='in'/>"
-        "      <arg type='as' direction='in'/>"
-        "      <arg type='s' direction='in'/>"
-        "      <arg type='as' direction='in'/>"
-        "      <arg type='a{sa{sas}}' direction='out'/>"
-        "    </method>"
-        "    <method name='GetAssociatedSubTreePathsById'>"
-        "      <arg type='s' direction='in'/>"
-        "      <arg type='s' direction='in'/>"
-        "      <arg type='as' direction='in'/>"
-        "      <arg type='s' direction='in'/>"
-        "      <arg type='as' direction='in'/>"
-        "      <arg type='as' direction='out'/>"
-        "    </method>"
-        "  </interface>"
-        "</node>";
-
-    GDBusNodeInfo *node_info =
-        g_dbus_node_info_new_for_xml(introspection_xml, NULL);
-    if (node_info && node_info->interfaces)
-        introspection_data = node_info->interfaces[0];
+    introspection_data = mapper_object_mapper_interface_info();
 }
 
 static void on_name_owner_changed(G_GNUC_UNUSED GDBusConnection *connection,
