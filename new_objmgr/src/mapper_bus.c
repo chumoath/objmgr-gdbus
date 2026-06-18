@@ -118,7 +118,7 @@ static void on_method_call(G_GNUC_UNUSED GDBusConnection *connection,
         const gchar *path;
         gint32 depth;
         gchar **interfaces;
-        g_variant_get(parameters, "(&s&si^as)", &assoc_path, &path, &depth,
+        g_variant_get(parameters, "(&o&oi^as)", &assoc_path, &path, &depth,
                       &interfaces);
         gsize interfaces_len = interfaces ? g_strv_length(interfaces) : 0;
 
@@ -143,7 +143,7 @@ static void on_method_call(G_GNUC_UNUSED GDBusConnection *connection,
         const gchar *path;
         gint32 depth;
         gchar **interfaces;
-        g_variant_get(parameters, "(&s&si^as)", &assoc_path, &path, &depth,
+        g_variant_get(parameters, "(&o&oi^as)", &assoc_path, &path, &depth,
                       &interfaces);
         gsize interfaces_len = interfaces ? g_strv_length(interfaces) : 0;
 
@@ -268,15 +268,15 @@ static void load_introspection_data(void)
         "      <arg type='a{sa{sas}}' direction='out'/>"
         "    </method>"
         "    <method name='GetAssociatedSubTree'>"
-        "      <arg type='s' direction='in'/>"
-        "      <arg type='s' direction='in'/>"
+        "      <arg type='o' direction='in'/>"
+        "      <arg type='o' direction='in'/>"
         "      <arg type='i' direction='in'/>"
         "      <arg type='as' direction='in'/>"
         "      <arg type='a{sa{sas}}' direction='out'/>"
         "    </method>"
         "    <method name='GetAssociatedSubTreePaths'>"
-        "      <arg type='s' direction='in'/>"
-        "      <arg type='s' direction='in'/>"
+        "      <arg type='o' direction='in'/>"
+        "      <arg type='o' direction='in'/>"
         "      <arg type='i' direction='in'/>"
         "      <arg type='as' direction='in'/>"
         "      <arg type='as' direction='out'/>"

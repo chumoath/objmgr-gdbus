@@ -24,15 +24,15 @@
       <arg name="result" type="a{sa{sas}}" direction="out"/>
     </method>
     <method name="GetAssociatedSubTree">
-      <arg name="associationPath" type="s" direction="in"/>
-      <arg name="path" type="s" direction="in"/>
+      <arg name="associationPath" type="o" direction="in"/>
+      <arg name="path" type="o" direction="in"/>
       <arg name="depth" type="i" direction="in"/>
       <arg name="interfaces" type="as" direction="in"/>
       <arg name="result" type="a{sa{sas}}" direction="out"/>
     </method>
     <method name="GetAssociatedSubTreePaths">
-      <arg name="associationPath" type="s" direction="in"/>
-      <arg name="path" type="s" direction="in"/>
+      <arg name="associationPath" type="o" direction="in"/>
+      <arg name="path" type="o" direction="in"/>
       <arg name="depth" type="i" direction="in"/>
       <arg name="interfaces" type="as" direction="in"/>
       <arg name="result" type="as" direction="out"/>
