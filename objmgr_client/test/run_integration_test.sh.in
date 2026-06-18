@@ -1,0 +1,41 @@
+#!/bin/bash
+set -e
+
+MAPPER_BIN="@MAPPER_BIN@"
+CLIENT_BIN="@CMAKE_BINARY_DIR@/objmgr_client"
+
+if [ ! -x "$MAPPER_BIN" ]; then
+    echo "ERROR: mapper binary not found at $MAPPER_BIN"
+    exit 1
+fi
+
+if [ ! -x "$CLIENT_BIN" ]; then
+    echo "ERROR: client binary not found at $CLIENT_BIN"
+    exit 1
+fi
+
+echo "=== Starting mapper on session bus ==="
+"$MAPPER_BIN" --session &
+MAPPER_PID=$!
+sleep 1
+
+if ! kill -0 $MAPPER_PID 2>/dev/null; then
+    echo "ERROR: mapper failed to start"
+    exit 1
+fi
+
+echo "=== Running client test mode ==="
+"$CLIENT_BIN" --session --test
+CLIENT_EXIT=$?
+
+echo "=== Stopping mapper ==="
+kill $MAPPER_PID 2>/dev/null || true
+wait $MAPPER_PID 2>/dev/null || true
+
+if [ $CLIENT_EXIT -eq 0 ]; then
+    echo "INTEGRATION TEST: PASSED"
+    exit 0
+else
+    echo "INTEGRATION TEST: FAILED"
+    exit 1
+fi

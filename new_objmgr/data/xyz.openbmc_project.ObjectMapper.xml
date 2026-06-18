@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<node name="/">
+  <interface name="xyz.openbmc_project.ObjectMapper">
+    <method name="GetObject">
+      <arg name="path" type="s" direction="in"/>
+      <arg name="interfaces" type="as" direction="in"/>
+      <arg name="result" type="a{sas}" direction="out"/>
+    </method>
+    <method name="GetSubTree">
+      <arg name="path" type="s" direction="in"/>
+      <arg name="depth" type="i" direction="in"/>
+      <arg name="interfaces" type="as" direction="in"/>
+      <arg name="result" type="a{sa{sas}}" direction="out"/>
+    </method>
+    <method name="GetSubTreePaths">
+      <arg name="path" type="s" direction="in"/>
+      <arg name="depth" type="i" direction="in"/>
+      <arg name="interfaces" type="as" direction="in"/>
+      <arg name="result" type="as" direction="out"/>
+    </method>
+    <method name="GetAncestors">
+      <arg name="path" type="s" direction="in"/>
+      <arg name="interfaces" type="as" direction="in"/>
+      <arg name="result" type="a{sa{sas}}" direction="out"/>
+    </method>
+    <method name="GetAssociatedSubTree">
+      <arg name="associationPath" type="s" direction="in"/>
+      <arg name="path" type="s" direction="in"/>
+      <arg name="depth" type="i" direction="in"/>
+      <arg name="interfaces" type="as" direction="in"/>
+      <arg name="result" type="a{sa{sas}}" direction="out"/>
+    </method>
+    <method name="GetAssociatedSubTreePaths">
+      <arg name="associationPath" type="s" direction="in"/>
+      <arg name="path" type="s" direction="in"/>
+      <arg name="depth" type="i" direction="in"/>
+      <arg name="interfaces" type="as" direction="in"/>
+      <arg name="result" type="as" direction="out"/>
+    </method>
+    <method name="GetAssociatedSubTreeById">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="objectPath" type="s" direction="in"/>
+      <arg name="subtreeInterfaces" type="as" direction="in"/>
+      <arg name="association" type="s" direction="in"/>
+      <arg name="endpointInterfaces" type="as" direction="in"/>
+      <arg name="result" type="a{sa{sas}}" direction="out"/>
+    </method>
+    <method name="GetAssociatedSubTreePathsById">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="objectPath" type="s" direction="in"/>
+      <arg name="subtreeInterfaces" type="as" direction="in"/>
+      <arg name="association" type="s" direction="in"/>
+      <arg name="endpointInterfaces" type="as" direction="in"/>
+      <arg name="result" type="as" direction="out"/>
+    </method>
+  </interface>
+  <interface name="xyz.openbmc_project.ObjectMapper.Private">
+    <signal name="IntrospectionComplete">
+      <arg name="processName" type="s"/>
+    </signal>
+  </interface>
+</node>
